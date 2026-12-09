@@ -851,7 +851,41 @@ records are written to Jellyfish `generation_tasks` and
 `generation_task_links`. That gives the batch pipeline durable state and makes
 the tasks visible in the existing UI.
 
-### 12.11 Generate Media
+### 12.11 Generate Local Preview Episodes
+
+Use `生成本地样片` when the team needs a playable multi-episode review export
+before provider workers are configured.
+
+1. Confirm `拍摄前置门禁` is ready.
+2. Click `生成本地样片`.
+3. Review the `任务写回` panel:
+
+- `episode` artifacts are final per-chapter MP4 preview files
+- `shot` artifacts are per-shot MP4 clips linked back to
+  `Shot.generated_video_file_id`
+- `manifest` records the run, file paths, sizes, durations, and probe status
+
+The backend executes the same run endpoint with:
+
+```json
+{
+  "mode": "local_preview",
+  "provider": "local_ffmpeg_preview",
+  "model": "ffmpeg-local-preview"
+}
+```
+
+Generated files are stored under:
+
+```text
+output/jellyfish-industrial-preview/{project_id}/{run_id}/
+```
+
+The implementation writes `files`, `file_usages`, `generation_tasks`, and
+`generation_task_links`, then verifies every MP4 through `ffprobe`. It is a
+workflow and review export, not a replacement for provider-quality final media.
+
+### 12.12 Generate Provider Media
 
 For each ready shot:
 
@@ -865,7 +899,7 @@ The industrial task ledger and the normal video generation tasks share the same
 task-center substrate. This keeps Film Core orchestration separate from
 provider execution.
 
-### 12.12 QA And Retry
+### 12.13 QA And Retry
 
 After videos exist:
 

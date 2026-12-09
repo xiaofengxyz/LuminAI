@@ -147,6 +147,15 @@ nine Prompt-derived modules also has an automatic/manual switch: automatic
 completion activates the next stage, while manual completion records a
 `waiting_operator` gate.
 
+For end-to-end local acceptance, Film Core also exposes `生成本地样片`. This calls
+the same `/run` endpoint with `mode=local_preview`, renders playable MP4 shot
+clips and episode exports through FFmpeg, writes Jellyfish `FileItem` /
+`FileUsage` rows, updates `Shot.generated_video_file_id`, and returns
+downloadable shot / episode / manifest artifacts with `ffprobe` validation
+metadata. This mode is for workflow review and training when provider video
+credentials are unavailable; production renders still stay behind runtime
+adapter workers.
+
 The project list now has one creation/import surface: `创建 AI 漫剧`. The modal
 can create a blank project shell, expand one sentence or paragraph into
 generated novel chapters, or read a local `.txt` / `.md` manuscript into the
@@ -219,3 +228,5 @@ Next product layers should build on these systems instead of bypassing them:
    results back into Jellyfish media/task/shot records.
 2. Add provider-specific workers that execute `RenderRequest` and
    `PostProductionStep` records while keeping Film Core runtime-neutral.
+3. Replace the local preview renderer with provider-quality image/video workers
+   for commercial final pixels while preserving the same Film Core state model.

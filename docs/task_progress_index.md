@@ -2,6 +2,17 @@
 
 Current task: Implement the industrial AI film engine requirements inside the existing Jellyfish UI/backend, keep a single-agent execution path, update progress continuously, test, run, clean, resolve conflicts, and push necessary changes.
 
+## Session 2026-05-15 - Local Preview Multi-Episode Video Export
+
+| Node | Status | Evidence |
+| --- | --- | --- |
+| 1. Plan and baseline review | Done | Single-agent execution confirmed; no sub-agents will be launched. Root `main...origin/main` and Jellyfish submodule `main...origin/vendor-jellyfish-industrial-film-core` started clean. Existing `output/video/*.mp4` files are 5-10 byte test doubles, so this session must add a real playable local preview export instead of treating old mock files as deliverables. |
+| 2. Product requirements and implementation plan | Done | Updated PRD with `local_preview` requirements: Film Core UI entry, FFmpeg local export, shot/episode/manifest artifacts, Jellyfish file and shot linkage, task ledger writeback, local output confinement, and `ffprobe` validation. |
+| 3. Architecture and implementation | In Progress | Added `LocalEpisodePreviewRenderer`, local `storage.download_file/get_file_info/delete_file` support under `output/`, `mode=local_preview` in Film Core run API, FileItem/FileUsage and `Shot.generated_video_file_id` writeback, OpenAPI regenerated `FilmLocalPreviewArtifactRead`, and Film Core `生成本地样片` UI with artifact downloads. |
+| 4. Test-engineer pass | Done | Renderer smoke generated playable MP4 artifacts with `ffprobe_ok=true`; backend local preview test passed 1; full backend workflow-state suite passed 6; root Film Core/CORS targeted tests passed 14; root full `python3 -m pytest -q -s` passed 153; Jellyfish backend full `.venv/bin/python -m pytest -q -s` passed 297; frontend typecheck passed; frontend build passed with the existing large-chunk warning. Live API smoke created project `codex-local-preview-0515-1778782779`, generated 3 chapters, 6 shots, 6 shot MP4s, 3 episode MP4s, 1 manifest, 10 succeeded local preview tasks, and verified episode files through `ffprobe` plus `/api/v1/studio/files/{file_id}/download`; episode outputs are under `output/jellyfish-industrial-preview/codex-local-preview-0515-1778782779/industrial-run-ba28fc3418a3/`. |
+| 5. User manual and completion review | In Progress | Updated README, PRD, architecture, execution plan, Jellyfish blueprint, industrial review, project manual, test cases, and operator manual with `local_preview`, UI operation, artifact paths, file/task/shot writeback, provider-vs-preview distinction, and current limits. Need final completion review after regression. |
+| 6. Cleanup, conflict scan, commit, push | Pending | Remove generated caches/build output while preserving required artifacts, scan for conflict markers, run diff checks, commit root/submodule changes, and push when remotes accept. |
+
 ## Session 2026-05-15 - Reboot Recovery, Bailian Runtime, And AI Manju Closure
 
 | Node | Status | Evidence |

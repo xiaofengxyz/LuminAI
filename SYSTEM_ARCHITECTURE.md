@@ -82,6 +82,15 @@ reference harvest, storyboard graph, shot preparation, render runtime, QA/retry,
 and final editing each expose status, percentage, tasks, blockers, and a route
 back to the editable module.
 
+For local end-to-end acceptance, `POST /api/v1/film/industrial/projects/{id}/run`
+also supports `mode=local_preview`. That mode invokes a service-layer FFmpeg
+renderer, creates playable shot and episode MP4 artifacts under
+`output/jellyfish-industrial-preview/`, validates them with `ffprobe`, writes
+`files`, `file_usages`, `generation_tasks`, and `generation_task_links`, and
+updates `Shot.generated_video_file_id`. It proves the full Jellyfish/Film Core
+state loop can produce multi-episode video files without coupling the system to
+one commercial video runtime.
+
 Model execution stays behind the Jellyfish provider/model adapter boundary:
 providers store `base_url`, optional image/video base URL overrides, and
 `api_key`/`api_secret`; runtime config APIs expose only the resolved adapter,

@@ -234,13 +234,16 @@ Done in the Jellyfish-native pass:
 - added deterministic text-to-novel/storyboard/asset blueprint generation,
   role web reference-harvest task creation, and a hard shooting gate before
   render queues are exposed
+- added `local_preview` execution that renders playable MP4 shot clips and
+  episode exports through FFmpeg, writes Jellyfish file/task/shot records, and
+  validates artifacts with `ffprobe`
 
 Still required for true industrial deployment:
 
-- execute real video renders through production credentials
+- execute provider-quality video renders through production credentials
 - replace demo QA metrics with CV/CLIP/face/outfit/light detectors
-- persist generated media and final provider retry results in Jellyfish media
-  and shot tables after workers complete
+- persist final provider retry results in Jellyfish media and shot tables after
+  workers complete
 - add auth, project permissions, multi-user review, and queue governance
 
 ## 9. Acceptance Criteria For This Pass
@@ -269,6 +272,10 @@ This pass is acceptable when:
 - `/api/v1/film/industrial/projects/{project_id}/plan` returns render queue,
   QA policy, retry policy, post-production steps, and blockers; render queue is
   empty when `shooting_gate.ready=false`.
+- `POST /api/v1/film/industrial/projects/{project_id}/run` with
+  `mode=local_preview` returns shot / episode / manifest artifacts, creates
+  playable MP4s under `output/jellyfish-industrial-preview/`, and makes episode
+  files downloadable through `/api/v1/studio/files/{file_id}/download`.
 - `/api/v1/llm/models/{model_id}/runtime-config` resolves provider/model
   runtime adapter state without exposing secret values.
 - Jellyfish Project Workbench includes a `Film Core` tab and the dashboard links

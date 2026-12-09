@@ -153,7 +153,41 @@ runtime pipeline 表示系统执行层，production modules 表示制片人该�
 - 安全性：密钥不回显，网络参考素材不自动下载。
 - 用户体验：入口少、状态清楚、阻塞原因可理解、可返回编辑。
 
-## 10. 验收标准
+## 10. 本地可播放样片导出需求
+
+为了让项目在没有 Kling / Wan / Vidu 等外部视频供应商凭证时也能完成端到端
+验收，Film Core 必须提供 `local_preview` 运行模式。该模式不是替代生产级模型，
+而是把已生成的多集剧本、分镜、对白、镜头状态和后期合成链路编译成可播放
+MP4 样片，用于产品评审、流程验收、UI 操作培训和自动化测试。
+
+功能要求：
+
+- Film Core 增加 `生成本地样片` 操作，与 `创建生产任务` 分离。
+- 后端 `POST /api/v1/film/industrial/projects/{project_id}/run` 支持
+  `mode=local_preview`。
+- 每个 ready shot 生成一个可播放镜头 MP4，并回填到 `Shot.generated_video_file_id`。
+- 每个 Chapter 生成一条可播放分集 MP4，并写入 `files` / `file_usages`。
+- 运行结果返回 shot / episode / manifest 三类 artifact，包含 file id、下载地址、
+  本地相对路径、字节数、时长和 `ffprobe` 校验状态。
+- 文件下载不依赖 S3；本地生成文件必须能通过 Jellyfish 文件下载接口读取。
+- 生成过程必须写入 `generation_tasks` 和 `generation_task_links`，任务状态为可审计。
+- 本地样片必须通过 `ffprobe` 验证为有效 MP4，不能再使用 5 字节测试桩。
+
+UI 要求：
+
+- Film Core 顶部操作区显示 `生成本地样片` 按钮。
+- 按钮仅在拍摄门禁 ready 时可用。
+- 运行后显示本次生成的分集和镜头 artifact，提供下载链接和校验信息。
+- UI 文案明确区分 `local_preview` 样片和生产供应商渲染任务，避免用户误以为
+  本地样片就是最终商用质量。
+
+工程约束：
+
+- 生成逻辑必须放在 service 层，route 只负责请求/响应和事务编排。
+- FFmpeg 命令必须确定性、可测试、可失败回滚，不把平台 shell 拼接散落在 route。
+- 本地文件路径必须被限制在仓库 `output/` 目录下，避免任意文件读取。
+
+## 11. 验收标准
 
 - 项目列表只有一个顶层新建入口 `创建 AI 漫剧`。
 - 一句话可生成项目、小说稿、分集、分镜、角色、服装、道具、场景、
@@ -162,6 +196,9 @@ runtime pipeline 表示系统执行层，production modules 表示制片人该�
 - Film Core 展示生产模块进度、阻塞项、下一步动作和返回路径。
 - Film Core 展示角色图片/视频参考搜索词、候选搜索 URL 和版权策略。
 - 分镜任务创建后前端可见非零进度。
+- Film Core `生成本地样片` 能在无外部视频供应商凭证时生成多集可播放 MP4，
+  并回填文件、镜头视频关系和任务账本。
+- 本地样片 artifact 通过 `ffprobe` 校验，文件大小明显大于测试桩。
 - 后端默认端口为 `24731`，前端默认端口为 `24732`，CORS 和生成客户端一致。
 - 百炼 Provider/Model 可从 `.env` 自动引导为默认文本大模型，且不泄露密钥。
 - 自动化测试、手工 smoke、文档、用户手册和任务进度索引全部更新。

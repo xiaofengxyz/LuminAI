@@ -215,7 +215,8 @@ generation, QA, and retry.
 | Phase 10 | Done | Added persisted CineForge workflow-state load/edit/regenerate APIs and Film Core tab controls; edits and targeted regeneration requests are versioned and written to the Jellyfish task ledger. |
 | Phase 11 | Done | Added text-to-drama intake, per-stage automatic/manual switches, stage completion gates, and generic cinematic runtime provider registry/config views. |
 | Phase 12 | Done | Upgraded text-to-drama from shot seeding to generated novel chapters, episode scripts, storyboard details, character/actor/costume/scene/prop assets, VFX notes, frame slots, role web reference-harvest tasks, creation-entry semantics, and a Film Core shooting gate that blocks render queues until prerequisites exist. |
-| Product Follow-up | Next | Bind provider/runtime workers to execute those task records and attach real generated media, QA reports, retry outcomes, and exports. |
+| Phase 13 | Done | Added `local_preview` run mode and Film Core `生成本地样片` UI; FFmpeg now exports playable local shot/episode MP4s, writes Jellyfish file/task/shot records, and validates artifacts with `ffprobe`. |
+| Product Follow-up | Next | Bind provider/runtime workers to execute commercial-quality renders and attach final provider QA reports, retry outcomes, TTS, BGM, subtitles, and exports. |
 
 The starter-kit nine implementation phases are complete. Their evidence is
 available in the Jellyfish `Film Core` tab through the

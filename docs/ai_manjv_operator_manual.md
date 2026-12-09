@@ -202,7 +202,84 @@ Project Workbench -> Film Core
 这些任务先进入 Jellyfish 任务账本。真实媒体文件生成由后续 provider worker
 执行，架构上与 Film Core 解耦。
 
-## 9. QA、Retry 与后期
+## 9. 生成本地可播放多集样片
+
+如果还没有配置视频供应商，或者要先验收从零到多集成片的完整流程，可以使用
+Film Core 的本地样片导出。
+
+前置条件：
+
+- `拍摄前置门禁` 必须是 ready。
+- 本机需要安装 `ffmpeg` 和 `ffprobe`。
+- 项目内已经有 Chapter、ready Shot、Shot Detail、角色/服装/道具/场景绑定。
+
+UI 操作：
+
+1. 打开项目：
+
+```text
+http://localhost:24732/projects/{projectId}?tab=filmCore
+```
+
+2. 点击 `生成本地样片`。
+3. 等待按钮恢复，查看 `任务写回` 面板。
+4. 面板会列出 `episode` 和 `shot` artifact，显示时长、文件大小和下载链接。
+5. 点击 `下载 MP4` 可以通过后端文件接口下载本地样片。
+
+API 操作：
+
+```bash
+curl --noproxy '*' -X POST \
+  http://127.0.0.1:24731/api/v1/film/industrial/projects/{projectId}/run \
+  -H 'Content-Type: application/json' \
+  -d '{"mode":"local_preview","provider":"local_ffmpeg_preview","model":"ffmpeg-local-preview"}'
+```
+
+返回重点字段：
+
+```json
+{
+  "mode": "local_preview",
+  "export_task_count": 10,
+  "local_preview_artifacts": [
+    {
+      "scope": "episode",
+      "download_url": "/api/v1/studio/files/{file_id}/download",
+      "duration_seconds": 4.424,
+      "size_bytes": 163980,
+      "ffprobe_ok": true
+    }
+  ]
+}
+```
+
+本地文件位置：
+
+```text
+output/jellyfish-industrial-preview/{projectId}/{runId}/episode_XX.../episode_XX.mp4
+output/jellyfish-industrial-preview/{projectId}/{runId}/manifest.json
+```
+
+系统会同时写入：
+
+- `files`: 分集 MP4 和镜头 MP4 文件记录
+- `file_usages`: 项目、章节、镜头用途关系
+- `shots.generated_video_file_id`: 每个 ready shot 的本地镜头 MP4
+- `generation_tasks`: `industrial_local_preview_shot`、`industrial_local_preview_episode`、`industrial_local_preview_manifest`
+- `generation_task_links`: 任务到 shot / episode / manifest 的关系
+
+本地样片用途：
+
+- 验收从文本到多集视频的闭环是否打通
+- 给制片/导演/运营演示 UI 操作路径
+- 在没有供应商额度时做流程测试
+- 检查分集节奏、字幕文字、镜头顺序和后期拼接链路
+
+注意：本地样片是 FFmpeg 生成的审片/流程样片，不是商用最终画质。真正商用的
+角色画面、动作表现和风格化视频仍应走 Kling / Wan / Vidu / Sora 等 provider
+worker。
+
+## 10. QA、Retry 与后期
 
 生成视频后：
 
@@ -216,7 +293,7 @@ Project Workbench -> Film Core
    - 转场
    - 多集导出
 
-## 10. 当前功能完成度
+## 11. 当前功能完成度
 
 已完成：
 
@@ -229,12 +306,14 @@ Project Workbench -> Film Core
 - 独立端口 `24731/24732`
 - OpenAPI/generated client/UI 对齐
 - 自动 QA / Retry / 后期计划账本
+- `生成本地样片`：无外部视频供应商凭证时可直接导出多集可播放 MP4
+- 本地样片文件可通过 Jellyfish 文件下载接口访问，并通过 `ffprobe` 校验
 - 自动化测试和 live smoke
 
 仍属于运行时扩展层：
 
-- 真正调用图片/视频供应商生成媒体文件
+- 真正调用图片/视频供应商生成商用品质媒体文件
 - 生产级 CV/CLIP/人脸/服装检测器
-- 成片文件的实际 FFmpeg/TTS/BGM worker 执行
+- 生产级 TTS/BGM/混音/字幕包装 worker
 
 这些部分不应写进 Film Core 单体，而应继续通过 runtime adapter 和 worker 扩展。

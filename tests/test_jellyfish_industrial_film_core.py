@@ -317,6 +317,30 @@ def test_jellyfish_industrial_routes_are_registered():
     assert "createTextToDrama" in industrial_source
     assert "CineForgeWorkflowState" in industrial_source
     assert "GenerationTaskLink" in industrial_source
+    assert "local_preview" in industrial_source
+    assert "LocalEpisodePreviewRenderer" in industrial_source
+    assert "FilmLocalPreviewArtifactRead" in industrial_source
+
+
+def test_local_preview_renderer_and_ui_contract_are_present():
+    front_dir = BACKEND_DIR.parent / "front" / "src"
+    renderer_source = (BACKEND_DIR / "app" / "services" / "film" / "local_preview_renderer.py").read_text(
+        encoding="utf-8"
+    )
+    storage_source = (BACKEND_DIR / "app" / "core" / "storage.py").read_text(encoding="utf-8")
+    film_core_source = (
+        front_dir / "pages" / "aiStudio" / "project" / "ProjectWorkbench" / "tabs" / "FilmCoreTab.tsx"
+    ).read_text(encoding="utf-8")
+    film_service_source = (front_dir / "services" / "industrialFilm.ts").read_text(encoding="utf-8")
+
+    assert "ffmpeg" in renderer_source
+    assert "ffprobe" in renderer_source
+    assert "LocalPreviewArtifact" in renderer_source
+    assert "LOCAL_STORAGE_SCHEME" in storage_source
+    assert "local_storage_root" in storage_source
+    assert "生成本地样片" in film_core_source
+    assert "local_preview_artifacts" in film_core_source
+    assert "FilmLocalPreviewArtifact" in film_service_source
 
 
 def test_project_workbench_surfaces_film_core_from_lobby_and_generated_client():

@@ -63,6 +63,7 @@ The report identifies the real moat for a 2-3 person AI manju team as a reusable
 | Phase 11 | Done | Jellyfish backend exposes `/api/v1/film/industrial/...`; Jellyfish Project Workbench has a native `Film Core` tab for 9/9 implementation evidence, pipeline status, consistency health, QA/retry readiness, and plan preview. |
 | Phase 12 | Done | Jellyfish Film Core now exposes `POST /api/v1/film/industrial/projects/{project_id}/run`; the UI `创建生产任务` action writes render, QA, retry, post-production, or blocker-gate tasks into `generation_tasks` and `generation_task_links`. |
 | Phase 13 | Done | CineForge workflow state is persisted in Jellyfish through `cineforge_workflow_states`; the Film Core tab can load nine stages, save stage edits, and queue stage-specific regeneration tasks. |
+| Phase 14 | Done | Film Core `run` supports `mode=local_preview`; the UI `生成本地样片` action renders playable FFmpeg MP4 shot clips and episode exports, validates them with `ffprobe`, writes Jellyfish file/task/shot records, and returns downloadable artifacts. |
 
 ## Where The Nine Phases Are Visible
 

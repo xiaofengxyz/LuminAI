@@ -40,9 +40,10 @@
 | Frontend type safety | `npx pnpm@9.15.9 run typecheck` from `vendor/jellyfish/front` | Project Workbench `Film Core` tab, OpenAPI generated client wrapper, text-to-drama entry, workflow-state automation controls, and generated types typecheck. |
 | Manual UI smoke | Open `/projects/{projectId}?tab=filmCore` in Jellyfish frontend | Film Core tab shows `九阶段交付状态`, `拍摄前置门禁`, `统一入口职责`, persisted `CineForge 可编辑工作流状态`, automatic/manual stage switch, complete/regenerate/edit buttons, `AI漫剧生产进度`, 11-node production pipeline, consistency health, pain-point diagnosis, plan button, reference harvest, and reference project breakdown inside the existing Jellyfish workbench. |
 | Text-to-drama UI smoke | Open `http://localhost:24732/projects`, click `创建 AI 漫剧`, choose `自动生成漫剧` | A source text or uploaded `.txt` / `.md` manuscript can create a project, generated novel chapters, per-episode scripts, storyboard shots, asset bibles, role reference-harvest tasks, workflow state, and task-ledger entries, then navigate to `/projects/{projectId}?tab=filmCore`. |
+| Local preview export | In Film Core click `生成本地样片`, or call `POST /api/v1/film/industrial/projects/{projectId}/run` with `{"mode":"local_preview"}` | Backend renders playable MP4 shot clips and episode exports through FFmpeg, returns `local_preview_artifacts`, writes `files`, `file_usages`, `generation_tasks`, `generation_task_links`, updates `Shot.generated_video_file_id`, and every episode artifact passes `ffprobe` with size > 1 KB. |
 | Reboot service recovery | Run `scripts/start_jellyfish_film_core.sh` or start backend with `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 24731`, then start frontend with `VITE_BACKEND_URL=http://127.0.0.1:24731 npx pnpm@9.15.9 run dev:film-core` | `/health` returns 200 with `curl --noproxy '*'`, `http://localhost:24732/projects` returns the Vite HTML shell, and the Film Core/text-to-drama toolbar buttons remain discoverable even when the project list is empty. |
 | CORS and runtime backend | `python3 -m pytest -q -s tests/test_jellyfish_cors_runtime_config.py` | Frontend runtime defaults to Jellyfish backend `24731`; `/api/v1/studio/projects` and `/api/v1/film/tasks?recent_seconds=15&page=1&page_size=50` return CORS headers for local frontend port `24732`. |
-| Industrial run writeback | `POST /api/v1/film/industrial/projects/{projectId}/run` | Creates Jellyfish `generation_tasks` and `generation_task_links` for render, QA, retry, post-production, or a blocker gate task. |
+| Industrial run writeback | `POST /api/v1/film/industrial/projects/{projectId}/run` | `queue_only` creates Jellyfish `generation_tasks` and `generation_task_links` for render, QA, retry, post-production, or a blocker gate task; `local_preview` executes local MP4 export and writes media records immediately. |
 | Jellyfish backend regression | `.venv/bin/python -m pytest -q -s` from `vendor/jellyfish/backend` | Full backend suite passes, including CORS middleware, Studio APIs, task center, response envelopes, and video capability mapping. |
 
 ## 5. Provider And Runtime Tests
@@ -113,15 +114,20 @@ Check:
 - Clicking `创建生产任务` writes industrial task records into the Jellyfish task
   center only after the gate is ready; blocked projects must resolve the gate
   before render tasks are exposed
+- Clicking `生成本地样片` produces playable episode MP4s without external video
+  credentials, displays artifact download links, and lets the Files API return
+  MP4 bytes from local `output/` storage
 
 ## 8. Current Known Limits
 
 - Demo QA metrics are deterministic test metrics, not real CV detectors.
-- Real provider rendering requires credentials and worker binding.
+- Local preview MP4s are deterministic review artifacts, not commercial final
+  pixels from Kling/Wan/Vidu/Sora-class providers.
+- Production provider rendering requires credentials and worker binding.
 - Jellyfish now has native Film Core overview, text-to-drama intake, generated
   novel/assets/storyboard persistence, shooting gate, plan preview, and task
-  writeback endpoints plus persisted workflow-state edit/regenerate/complete
-  endpoints. Actual provider media files and production CV/CLIP/face/outfit QA
+  writeback endpoints, local preview MP4 export, and persisted workflow-state
+  edit/regenerate/complete endpoints. Production CV/CLIP/face/outfit QA
   detectors still require provider/runtime worker integration.
 - In an earlier session, Jellyfish Docker Compose full-stack startup was blocked by a
   Debian apt mirror `502/404` during backend image build. The verified fallback
